@@ -25,7 +25,16 @@ jobs:
     env:
       DATABASE_URL: postgres://portal:portal@localhost:5432/portal
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 object IDs, which actions/checkout cannot fetch,
+      # so the code is checked out with plain git.
+      - name: Check out code
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}"
+          git fetch -q --depth=1 origin "${{ github.ref }}"
+          git checkout -q FETCH_HEAD
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
