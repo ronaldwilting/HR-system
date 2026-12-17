@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ policy.title }}</h2>
+<p class="muted">Version {{ version.version }}, effective {{ version.effective_date|date:"j F Y" }}{% if version.summary_of_changes %}. Changes: {{ version.summary_of_changes }}{% endif %}</p>
+{% if version.file %}<p><a href="{% url 'policies:file' version.pk %}" role="button" class="secondary" target="_blank">Open document</a></p>{% endif %}
+{% if version.body %}<article>{{ version.body|linebreaks }}</article>{% endif %}
+
+{% if ack %}
+  {% if policy.requires_signature %}
+    {% if ack.signed_at %}
+      <p><span class="badge signed">Signed</span> on {{ ack.signed_at|date:"j F Y H:i" }}</p>
+    {% else %}
+      <form method="post" action="{% url 'policies:sign' version.pk %}">{% csrf_token %}
+        <label><input type="checkbox" required> I have read and understood this policy and agree to follow it.</label>
+        <button type="submit">Sign</button>
+      </form>
+    {% endif %}
+  {% else %}
+    <p><span class="badge read">Read</span> on {{ ack.read_at|date:"j F Y H:i" }}</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

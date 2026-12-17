@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<article style="max-width: 28rem; margin: 4rem auto;">
+  <p>Do you want to sign out?</p>
+  <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form>
+</article>
+{% endblock %}

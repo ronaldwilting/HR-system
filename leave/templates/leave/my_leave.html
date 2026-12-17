@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="actions" style="justify-content: space-between;">
+  <h2>My leave {{ year }}</h2>
+  <div class="actions">
+    <a href="?year={{ year|add:'-1' }}">{{ year|add:"-1" }}</a>
+    <a href="?year={{ year|add:'1' }}">{{ year|add:"1" }}</a>
+    <a href="{% url 'leave:request' %}" role="button">Request leave</a>
+  </div>
+</div>
+{% include "leave/_balances.html" %}
+<h3>Requests</h3>
+{% include "leave/_requests.html" with can_cancel=True %}
+{% endblock %}

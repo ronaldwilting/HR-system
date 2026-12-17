@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Change requests</h2>
+{% for r in requests %}
+<article>
+  <header><strong><a href="{% url 'people:detail' r.employee.pk %}">{{ r.employee }}</a></strong> <span class="muted">{{ r.requested_at|date:"j M Y H:i" }}</span></header>
+  <table>
+    <thead><tr><th>Field</th><th>Current</th><th>Requested</th></tr></thead>
+    <tbody>{% for label, old, new in r.field_labels %}<tr><td>{{ label }}</td><td>{{ old|default:"–" }}</td><td><strong>{{ new|default:"–" }}</strong></td></tr>{% endfor %}</tbody>
+  </table>
+  <form method="post" action="{% url 'people:change_request_decide' r.pk %}" class="actions">{% csrf_token %}
+    <input type="text" name="comment" placeholder="Comment (optional)" style="max-width: 20rem;">
+    <button name="decision" value="approve">Approve</button>
+    <button name="decision" value="reject" class="secondary">Reject</button>
+  </form>
+</article>
+{% empty %}<p class="muted">No change requests waiting.</p>{% endfor %}
+{% endblock %}

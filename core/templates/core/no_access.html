@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<article style="max-width: 32rem; margin: 4rem auto;">
+  <h3>No access to the employee portal</h3>
+  <p>{% if email %}There is no current employee record for <strong>{{ email }}</strong>.{% else %}Your account is not linked to an employee record.{% endif %}
+  If you think this is a mistake, please contact HR.</p>
+  {% if user.is_authenticated %}
+  <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="secondary">Sign out</button></form>
+  {% if user.is_superuser %}<p><a href="{% url 'admin:index' %}">Go to system settings</a></p>{% endif %}
+  {% endif %}
+</article>
+{% endblock %}

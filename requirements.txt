@@ -1,0 +1,10 @@
+# Runtime dependencies. Pin exact versions so every environment runs the same code.
+Django==5.2.20
+django-allauth[socialaccount]==65.23.2
+dj-database-url==3.1.2
+psycopg[binary]==3.3.10
+whitenoise==6.12.0
+gunicorn==27.0.1
+django-storages[azure]==1.14.6
+holidays==0.111
+requests==2.34.2

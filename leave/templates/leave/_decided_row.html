@@ -1,0 +1,6 @@
+<tr id="leave-{{ leave.pk }}">
+  <td>{{ leave.employee }}</td><td>{{ leave.leave_type.name }}</td>
+  <td>{{ leave.start_date|date:"D j M Y" }}</td><td>{{ leave.end_date|date:"D j M Y" }}</td>
+  <td>{{ leave.hours|floatformat:"-2" }}</td><td></td><td>{{ leave.decision_comment }}</td>
+  <td><span class="badge {{ leave.status }}">{{ leave.get_status_display }}</span></td>
+</tr>

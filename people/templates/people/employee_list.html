@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="actions" style="justify-content: space-between;">
+  <h2>{% if as_hr %}Employees{% else %}My team{% endif %}</h2>
+  {% if as_hr %}
+  <div class="actions">
+    {% if show_all %}<a href="?">Current employees only</a>{% else %}<a href="?show=all">Include leavers</a>{% endif %}
+    <a href="{% url 'people:create' %}" role="button">Add employee</a>
+  </div>
+  {% endif %}
+</div>
+<table class="striped">
+  <thead><tr><th>Name</th><th>Job title</th><th>Entity</th>{% if as_hr %}<th>Manager</th><th>Start</th><th>End</th>{% endif %}<th></th></tr></thead>
+  <tbody>
+  {% for e in employees %}
+    <tr>
+      <td><a href="{% url 'people:detail' e.pk %}">{{ e.full_name }}</a></td>
+      <td>{{ e.job_title }}</td>
+      <td>{{ e.entity }}</td>
+      {% if as_hr %}<td>{{ e.manager|default:"" }}</td><td>{{ e.start_date|date:"j M Y" }}</td><td>{{ e.end_date|date:"j M Y"|default:"" }}</td>{% endif %}
+      <td><a href="{% url 'leave:employee' e.pk %}">Leave</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="7">No employees.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ title }}</h2>
+<form method="post" enctype="multipart/form-data" style="max-width: 48rem;">{% csrf_token %}
+  {% for form in forms %}<fieldset>{{ form.as_div }}</fieldset>{% endfor %}
+  <p class="muted">Publishing asks everyone in the audience to read{% if not policy or policy.requires_signature %} and sign{% endif %} the new version.</p>
+  <div class="actions"><button type="submit">Publish</button><a href="{% url 'policies:manage' %}">Cancel</a></div>
+</form>
+{% endblock %}

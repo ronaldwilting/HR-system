@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+{% block title %}Sign in · Employee portal{% endblock %}
+{% block content %}
+<article style="max-width: 28rem; margin: 4rem auto;">
+  <h2>Employee portal</h2>
+  <p>Sign in with your Microsoft 365 work account.</p>
+  <form method="post" action="{% provider_login_url 'microsoft' %}">{% csrf_token %}
+    <button type="submit">Sign in with Microsoft</button>
+  </form>
+  {% if dev_login_enabled %}<p><a href="{% url 'core:dev_login' %}">Development sign-in</a></p>{% endif %}
+</article>
+{% endblock %}

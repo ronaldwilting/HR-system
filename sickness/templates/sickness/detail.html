@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Sickness of {{ absence.employee.full_name }}</h2>
+<article>
+  <dl class="details">
+    <dt>First day</dt><dd>{{ absence.start_date|date:"l j F Y" }}</dd>
+    <dt>Last day</dt><dd>{{ absence.end_date|date:"l j F Y"|default:"ongoing" }}</dd>
+    <dt>Calendar days</dt><dd>{{ absence.calendar_days }}</dd>
+    <dt>Reported</dt><dd>{{ absence.reported_at|date:"j M Y H:i" }}{% if absence.reported_by and absence.reported_by != absence.employee %} by {{ absence.reported_by }}{% endif %}</dd>
+    {% if absence.employee.entity.fit_note_after_days %}<dt>Fit note</dt><dd>{% if absence.fit_note_received %}received{% elif absence.needs_fit_note %}<span class="badge pending">needed</span>{% else %}not needed yet{% endif %}</dd>{% endif %}
+  </dl>
+  <footer>
+    {% if absence.is_open %}
+    <form method="post" action="{% url 'sickness:recovered' absence.pk %}">{% csrf_token %}
+      <fieldset role="group" style="max-width: 28rem;">
+        {{ recovery_form.end_date }}<button type="submit">Report recovered</button>
+      </fieldset>
+    </form>
+    {% endif %}
+    {% if as_hr %}<a href="{% url 'sickness:edit' absence.pk %}">Edit dates or fit note</a>{% endif %}
+  </footer>
+</article>
+
+{% if as_hr %}
+{% if milestones %}
+<article>
+  <header><strong>Gatekeeper Improvement Act milestones (Netherlands)</strong></header>
+  <table>
+    <tbody>{% for m in milestones %}<tr><td>Week {{ m.weeks }}</td><td>{{ m.due|date:"j M Y" }}</td><td>{{ m.label }}</td><td>{% if m.overdue_or_due %}<span class="badge pending">due</span>{% endif %}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="muted">Guidance only. Check the exact deadlines with the occupational health service.</p>
+</article>
+{% endif %}
+<article>
+  <header><strong>Return-to-work notes (HR only)</strong></header>
+  {% for n in notes %}<p><span class="muted">{{ n.created_at|date:"j M Y H:i" }}, {{ n.author|default:"unknown" }}:</span><br>{{ n.text|linebreaksbr }}</p>{% empty %}<p class="muted">No notes.</p>{% endfor %}
+  <form method="post">{% csrf_token %}{{ note_form.as_div }}<button type="submit">Add note</button></form>
+</article>
+{% endif %}
+{% endblock %}

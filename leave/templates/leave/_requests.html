@@ -1,0 +1,16 @@
+<table class="striped">
+  <thead><tr><th>Type</th><th>From</th><th>To</th><th>Hours</th><th>Status</th><th>Comment</th><th></th></tr></thead>
+  <tbody>
+  {% for r in requests %}
+    <tr>
+      <td>{{ r.leave_type.name }}</td>
+      <td>{{ r.start_date|date:"D j M" }}</td>
+      <td>{{ r.end_date|date:"D j M" }}</td>
+      <td>{{ r.hours|floatformat:"-2" }}</td>
+      <td><span class="badge {{ r.status }}">{{ r.get_status_display }}</span></td>
+      <td>{{ r.comment }}{% if r.decision_comment %} <span class="muted">– {{ r.decision_comment }}</span>{% endif %}</td>
+      <td>{% if can_cancel and r.can_be_cancelled %}<form method="post" action="{% url 'leave:cancel' r.pk %}" class="inline">{% csrf_token %}<button class="secondary outline">Cancel</button></form>{% endif %}</td>
+    </tr>
+  {% empty %}<tr><td colspan="7" class="muted">No requests.</td></tr>{% endfor %}
+  </tbody>
+</table>

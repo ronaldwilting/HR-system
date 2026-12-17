@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<article style="max-width: 28rem; margin: 4rem auto;">
+  <h3>Sign-in did not work</h3>
+  <p>Microsoft could not confirm your sign-in. Please <a href="{% url 'account_login' %}">try again</a>. If this keeps happening, contact HR.</p>
+</article>
+{% endblock %}
