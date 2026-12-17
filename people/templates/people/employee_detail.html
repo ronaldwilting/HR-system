@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="actions" style="justify-content: space-between;">
+  <h2>{{ employee.full_name }}</h2>
+  <div class="actions">
+    {% if is_self %}<a href="{% url 'people:export' %}" class="secondary">Download my data</a>{% endif %}
+    {% if can_manage %}<a href="{% url 'people:edit' employee.pk %}" role="button" class="secondary">Edit employment</a>{% endif %}
+  </div>
+</div>
+
+<article>
+  <header><strong>Employment</strong></header>
+  <dl class="details">
+    <dt>Job title</dt><dd>{{ employee.job_title|default:"–" }}</dd>
+    <dt>Entity</dt><dd>{{ employee.entity }}</dd>
+    <dt>Work email</dt><dd>{{ employee.email }}</dd>
+    <dt>Manager</dt><dd>{{ employee.manager|default:"–" }}</dd>
+    <dt>Start date</dt><dd>{{ employee.start_date|date:"j F Y" }}</dd>
+    {% if employee.end_date %}<dt>End date</dt><dd>{{ employee.end_date|date:"j F Y" }}</dd>{% endif %}
+    {% if full %}
+    <dt>Contract hours</dt><dd>{{ employee.contract_hours_per_week|floatformat:"-2" }} per week</dd>
+    <dt>Extra leave</dt><dd>{{ employee.extra_leave_hours_per_year|floatformat:"-2" }} hours per year</dd>
+    {% endif %}
+  </dl>
+  <footer class="actions">
+    <a href="{% url 'leave:employee' employee.pk %}">Leave</a>
+    {% if not is_self %}<a href="{% url 'sickness:report_for' employee.pk %}">Report sick</a>{% endif %}
+  </footer>
+</article>
+
+{% if full %}
+<article>
+  <header class="actions" style="justify-content: space-between;">
+    <strong>Personal details</strong>
+    {% if can_manage %}<a href="{% url 'people:personal_details' employee.pk %}">Edit</a>
+    {% elif is_self %}<a href="{% url 'people:request_change' %}">Request a change</a>{% endif %}
+  </header>
+  <dl class="details">
+    <dt>Date of birth</dt><dd>{{ details.date_of_birth|date:"j F Y"|default:"–" }}</dd>
+    <dt>Phone</dt><dd>{{ details.phone|default:"–" }}</dd>
+    <dt>Personal email</dt><dd>{{ details.personal_email|default:"–" }}</dd>
+    <dt>Address</dt><dd>{% if details.address_line_1 %}{{ details.address_line_1 }}{% if details.address_line_2 %}, {{ details.address_line_2 }}{% endif %}, {{ details.postcode }} {{ details.city }}, {{ details.country }}{% else %}–{% endif %}</dd>
+    <dt>Bank account</dt><dd>{% if details.bank_account_number %}{{ details.bank_account_holder }}, {{ details.bank_account_number }}{% else %}–{% endif %}</dd>
+  </dl>
+  {% for c in change_requests %}{% if c.status == "pending" %}<p class="muted">A change request from {{ c.requested_at|date:"j M Y" }} is waiting for HR.</p>{% endif %}{% endfor %}
+</article>
+
+<article>
+  <header class="actions" style="justify-content: space-between;">
+    <strong>Emergency contacts</strong>
+    <a href="{% url 'people:contact_add' employee.pk %}">Add</a>
+  </header>
+  {% for c in contacts %}
+    <div class="actions">{{ c.name }}{% if c.relationship %} ({{ c.relationship }}){% endif %}: {{ c.phone }}
+      <form method="post" action="{% url 'people:contact_delete' c.pk %}" class="inline">{% csrf_token %}<button class="secondary outline">Remove</button></form>
+    </div>
+  {% empty %}<p class="muted">None yet.</p>{% endfor %}
+</article>
+
+<article>
+  <header class="actions" style="justify-content: space-between;">
+    <strong>Job history</strong>
+    {% if can_manage %}<a href="{% url 'people:job_change_add' employee.pk %}">Add</a>{% endif %}
+  </header>
+  {% for j in job_history %}
+    <p>{{ j.effective_date|date:"j M Y" }}: {{ j.job_title }}{% if j.contract_hours_per_week %}, {{ j.contract_hours_per_week|floatformat:"-2" }} h/week{% endif %}{% if j.note %} <span class="muted">({{ j.note }})</span>{% endif %}</p>
+  {% empty %}<p class="muted">No entries.</p>{% endfor %}
+</article>
+
+<article>
+  <header class="actions" style="justify-content: space-between;">
+    <strong>Documents</strong>
+    {% if can_manage %}<a href="{% url 'people:document_upload' employee.pk %}">Upload</a>{% endif %}
+  </header>
+  <table>
+    <tbody>
+    {% for d in documents %}
+      <tr>
+        <td><a href="{% url 'people:document_download' d.pk %}">{{ d.title }}</a></td>
+        <td>{{ d.get_document_type_display }}</td>
+        <td>{{ d.uploaded_at|date:"j M Y" }}</td>
+        {% if can_manage %}
+        <td>{% if not d.visible_to_employee %}<span class="badge">HR only</span>{% endif %}</td>
+        <td><form method="post" action="{% url 'people:document_delete' d.pk %}" class="inline" onsubmit="return confirm('Delete this document?');">{% csrf_token %}<button class="secondary outline">Delete</button></form></td>
+        {% endif %}
+      </tr>
+    {% empty %}<tr><td class="muted">No documents.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</article>
+{% endif %}
+{% endblock %}

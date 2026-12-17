@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="actions" style="justify-content: space-between;">
+  <h2>{{ policy.title }}{% if version %} v{{ version.version }}{% endif %}</h2>
+  {% if as_hr and version %}
+  <form method="post" action="{% url 'policies:remind' policy.pk %}" class="inline">{% csrf_token %}<button class="secondary">Remind everyone outstanding</button></form>
+  {% endif %}
+</div>
+<table class="striped">
+  <thead><tr><th>Employee</th><th>Entity</th><th>Read</th><th>Signed</th><th>Last reminder</th></tr></thead>
+  <tbody>
+  {% for employee, ack in rows %}
+    <tr>
+      <td>{{ employee.full_name }}</td>
+      <td>{{ employee.entity }}</td>
+      <td>{{ ack.read_at|date:"j M Y H:i"|default:"–" }}</td>
+      <td>{% if policy.requires_signature %}{{ ack.signed_at|date:"j M Y H:i"|default:"–" }}{% else %}not required{% endif %}</td>
+      <td>{{ ack.last_reminded_at|date:"j M Y"|default:"" }}</td>
+    </tr>
+  {% empty %}<tr><td colspan="5" class="muted">Nobody in the audience.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

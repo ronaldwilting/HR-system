@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Payroll export</h2>
+<p class="muted">A CSV with leave hours and sick days per employee for one month, for the entities you are HR for.</p>
+<form method="get" class="actions" style="max-width: 24rem;">
+  <input type="month" name="month" value="{{ default_month }}">
+  <button type="submit">Download CSV</button>
+</form>
+{% endblock %}

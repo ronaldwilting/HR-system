@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="actions" style="justify-content: space-between;">
+  <h2>Leave of {{ employee.full_name }}, {{ year }}</h2>
+  <div class="actions">
+    <a href="?year={{ year|add:'-1' }}">{{ year|add:"-1" }}</a>
+    <a href="?year={{ year|add:'1' }}">{{ year|add:"1" }}</a>
+    {% if can_manage %}
+    <form method="post" action="{% url 'leave:create_balances' employee.pk %}?year={{ year }}" class="inline">{% csrf_token %}<button class="secondary">Create missing balances</button></form>
+    {% endif %}
+  </div>
+</div>
+{% include "leave/_balances.html" %}
+<h3>Requests</h3>
+{% include "leave/_requests.html" with can_cancel=False %}
+{% endblock %}

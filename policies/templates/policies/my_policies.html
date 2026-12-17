@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Policies</h2>
+<table class="striped">
+  <thead><tr><th>Policy</th><th>Version</th><th>Effective</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for policy, version, status in rows %}
+    <tr>
+      <td><a href="{% url 'policies:read' policy.pk %}">{{ policy.title }}</a></td>
+      <td>{{ version.version }}</td>
+      <td>{{ version.effective_date|date:"j M Y" }}</td>
+      <td><span class="badge {{ status }}">{% if status == "signed" %}Signed{% elif status == "read" %}Read{% elif status == "read_not_signed" %}Read, not signed{% else %}To read{% endif %}</span></td>
+    </tr>
+  {% empty %}<tr><td colspan="4" class="muted">No policies yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

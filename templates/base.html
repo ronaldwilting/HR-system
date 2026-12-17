@@ -1,0 +1,57 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Employee portal{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'vendor/pico-2.1.1.min.css' %}">
+  <link rel="stylesheet" href="{% static 'portal.css' %}">
+  <script src="{% static 'vendor/htmx-2.0.11.min.js' %}" defer></script>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% if current_employee %}
+  <nav class="top container">
+    <ul><li><a href="{% url 'core:dashboard' %}"><strong>Employee portal</strong></a></li></ul>
+    <ul>
+      <li><a href="{% url 'people:my_file' %}">My file</a></li>
+      <li><a href="{% url 'leave:my_leave' %}">Leave</a></li>
+      <li><a href="{% url 'sickness:mine' %}">Sickness</a></li>
+      <li><a href="{% url 'policies:mine' %}">Policies</a></li>
+      {% if user_is_manager or user_is_hr %}
+      <li>
+        <details class="dropdown">
+          <summary>{% if user_is_hr %}HR{% else %}My team{% endif %}</summary>
+          <ul dir="rtl">
+            <li><a href="{% url 'people:list' %}">{% if user_is_hr %}Employees{% else %}Team members{% endif %}</a></li>
+            <li><a href="{% url 'leave:approvals' %}">Leave approvals</a></li>
+            <li><a href="{% url 'leave:calendar' %}">Team calendar</a></li>
+            <li><a href="{% url 'sickness:overview' %}">Absence overview</a></li>
+            {% if user_is_hr %}
+            <li><a href="{% url 'people:change_requests' %}">Change requests</a></li>
+            <li><a href="{% url 'policies:manage' %}">Manage policies</a></li>
+            <li><a href="{% url 'leave:payroll_export' %}">Payroll export</a></li>
+            <li><a href="{% url 'core:audit_log' %}">Audit log</a></li>
+            {% endif %}
+          </ul>
+        </details>
+      </li>
+      {% endif %}
+      {% if user_is_admin %}<li><a href="{% url 'admin:index' %}">System</a></li>{% endif %}
+      <li>
+        <form method="post" action="{% url 'account_logout' %}" class="inline">{% csrf_token %}
+          <button type="submit" class="secondary outline">Sign out</button>
+        </form>
+      </li>
+    </ul>
+  </nav>
+  {% endif %}
+  <main class="container">
+    {% if messages %}
+    <div class="messages">
+      {% for message in messages %}<article class="{{ message.tags }}">{{ message }}</article>{% endfor %}
+    </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

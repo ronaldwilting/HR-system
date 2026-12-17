@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<article style="max-width: 32rem; margin: 3rem auto;">
+  <h3>Development sign-in</h3>
+  <p class="muted">Only available locally with DEBUG on. Pick a person to sign in as.</p>
+  <form method="post">{% csrf_token %}
+    <select name="employee">
+      {% for e in employees %}<option value="{{ e.pk }}">{{ e.full_name }} ({{ e.entity }}{% if e.hr_for_entities.exists %}, HR{% endif %})</option>{% endfor %}
+    </select>
+    <button type="submit">Sign in</button>
+  </form>
+</article>
+{% endblock %}

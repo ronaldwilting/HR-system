@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="actions" style="justify-content: space-between;">
+  <h2>Absence overview</h2>
+  <div class="actions">
+    {% if show == "open" %}<a href="?show=recent">Include recent</a>{% else %}<a href="?">Open only</a>{% endif %}
+  </div>
+</div>
+{% if not as_hr %}<p class="muted">As a manager you see absence dates only. HR handles everything else.</p>{% endif %}
+<table class="striped">
+  <thead><tr><th>Employee</th><th>Entity</th><th>First day</th><th>Last day</th><th>Days</th>{% if as_hr %}<th>Attention</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for a in absences %}
+    <tr>
+      <td><a href="{% url 'sickness:detail' a.pk %}">{{ a.employee }}</a></td>
+      <td>{{ a.employee.entity }}</td>
+      <td>{{ a.start_date|date:"j M Y" }}</td>
+      <td>{{ a.end_date|date:"j M Y"|default:"ongoing" }}</td>
+      <td>{{ a.calendar_days }}</td>
+      {% if as_hr %}<td>{% if a.needs_fit_note %}<span class="badge pending">Fit note needed</span>{% endif %}</td>{% endif %}
+    </tr>
+  {% empty %}<tr><td colspan="6" class="muted">No absences.</td></tr>{% endfor %}
+  </tbody>
+</table>
+<details>
+  <summary>Report someone sick</summary>
+  <ul>{% for e in team %}<li><a href="{% url 'sickness:report_for' e.pk %}">{{ e.full_name }}</a></li>{% endfor %}</ul>
+</details>
+{% endblock %}

@@ -1,0 +1,28 @@
+/* Small additions on top of Pico CSS. */
+:root { --pico-font-size: 95%; }
+nav.top { border-bottom: 1px solid var(--pico-muted-border-color); margin-bottom: 1.5rem; }
+nav.top a[aria-current="page"] { font-weight: 600; }
+.messages article { padding: .75rem 1rem; margin-bottom: 1rem; }
+.messages .success { border-left: 4px solid #2e7d32; }
+.messages .error { border-left: 4px solid #c62828; }
+.badge { display: inline-block; padding: .1rem .5rem; border-radius: 1rem; font-size: .8rem; background: var(--pico-muted-border-color); }
+.badge.pending, .badge.outstanding, .badge.read_not_signed { background: #fff3cd; color: #664d03; }
+.badge.approved, .badge.signed, .badge.read { background: #d1e7dd; color: #0f5132; }
+.badge.rejected, .badge.cancelled { background: #f8d7da; color: #842029; }
+.muted { color: var(--pico-muted-color); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; }
+.cards article { margin: 0; }
+table.calendar { font-size: .75rem; }
+table.calendar td, table.calendar th { padding: .2rem; text-align: center; min-width: 1.6rem; }
+table.calendar td.weekend, table.calendar th.weekend { background: var(--pico-muted-border-color); }
+table.calendar td.holiday { background: #e2e3f3; }
+table.calendar td.L { background: #a5d6a7; }
+table.calendar td.P { background: #fff59d; }
+table.calendar td.S { background: #ef9a9a; }
+form.inline { display: inline; }
+form.inline button, form.inline input { width: auto; display: inline-block; margin: 0; padding: .25rem .75rem; }
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.actions > * { margin: 0; }
+dl.details { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1.5rem; }
+dl.details dt { color: var(--pico-muted-color); }
+dl.details dd { margin: 0; }

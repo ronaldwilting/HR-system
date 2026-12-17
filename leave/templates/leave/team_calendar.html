@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="actions" style="justify-content: space-between;">
+  <h2>Team calendar: {{ month|date:"F Y" }}</h2>
+  <div class="actions"><a href="?month={{ previous_month }}">Previous</a><a href="?month={{ next_month }}">Next</a></div>
+</div>
+<p class="muted">
+  <span class="badge" style="background:#a5d6a7">L</span> leave
+  <span class="badge" style="background:#fff59d">P</span> leave pending
+  <span class="badge" style="background:#ef9a9a">S</span> absent (sick)
+  <span class="badge" style="background:#e2e3f3">&nbsp;</span> public holiday
+</p>
+<div class="overflow-auto">
+<table class="calendar">
+  <thead><tr><th></th>{% for d in days %}<th class="{% if d.weekday >= 5 %}weekend{% endif %}">{{ d|date:"j" }}<br>{{ d|date:"D"|slice:":2" }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for person, cells in rows %}
+    <tr>
+      <th style="text-align:left; white-space:nowrap;">{{ person.full_name }}</th>
+      {% for c in cells %}<td class="{% if c.weekend %}weekend{% elif c.holiday %}holiday{% endif %} {{ c.mark }}"{% if c.holiday %} title="{{ c.holiday }}"{% endif %}>{{ c.mark }}</td>{% endfor %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

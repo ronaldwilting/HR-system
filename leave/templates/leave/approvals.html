@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Leave to approve</h2>
+<table class="striped">
+  <thead><tr><th>Employee</th><th>Type</th><th>From</th><th>To</th><th>Hours</th><th>Available</th><th>Comment</th><th></th></tr></thead>
+  <tbody>
+  {% for leave, balance in rows %}
+    <tr id="leave-{{ leave.pk }}">
+      <td><a href="{% url 'leave:employee' leave.employee.pk %}">{{ leave.employee }}</a></td>
+      <td>{{ leave.leave_type.name }}</td>
+      <td>{{ leave.start_date|date:"D j M Y" }}</td>
+      <td>{{ leave.end_date|date:"D j M Y" }}</td>
+      <td>{{ leave.hours|floatformat:"-2" }}</td>
+      <td>{% if balance %}{{ balance.remaining_hours|floatformat:"-2" }}{% else %}–{% endif %}</td>
+      <td>{{ leave.comment }}</td>
+      <td>
+        <form method="post" action="{% url 'leave:decide' leave.pk %}" hx-post="{% url 'leave:decide' leave.pk %}" hx-target="#leave-{{ leave.pk }}" hx-swap="outerHTML" class="actions">
+          {% csrf_token %}
+          <input type="text" name="comment" placeholder="Comment" style="max-width: 10rem;">
+          <button name="decision" value="approve">Approve</button>
+          <button name="decision" value="reject" class="secondary">Reject</button>
+        </form>
+      </td>
+    </tr>
+  {% empty %}<tr><td colspan="8" class="muted">Nothing to approve.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

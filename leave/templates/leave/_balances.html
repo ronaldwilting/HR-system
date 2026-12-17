@@ -1,0 +1,18 @@
+<table>
+  <thead><tr><th>Leave type</th><th>Entitlement</th><th>Carried over</th><th>Adjustment</th><th>Taken</th><th>Pending</th><th>Available</th>{% if can_manage %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+  {% for b in balances %}
+    <tr>
+      <td>{{ b.leave_type.name }}</td>
+      <td>{{ b.entitlement_hours|floatformat:"-2" }}</td>
+      <td>{{ b.carried_over_hours|floatformat:"-2" }}{% if b.carried_over_expires_on %} <span class="muted">(until {{ b.carried_over_expires_on|date:"j M" }})</span>{% endif %}</td>
+      <td>{{ b.adjustment_hours|floatformat:"-2" }}</td>
+      <td>{{ b.taken_hours|floatformat:"-2" }}</td>
+      <td>{{ b.pending_hours|floatformat:"-2" }}</td>
+      <td><strong>{{ b.available_hours|floatformat:"-2" }}</strong></td>
+      {% if can_manage %}<td><a href="{% url 'leave:adjust_balance' b.pk %}">Adjust</a></td>{% endif %}
+    </tr>
+  {% empty %}<tr><td colspan="8" class="muted">No balances for {{ year }}.</td></tr>{% endfor %}
+  </tbody>
+</table>
+<p class="muted">All amounts are in hours.</p>

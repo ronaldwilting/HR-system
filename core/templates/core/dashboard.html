@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Hello {{ current_employee.first_name }}</h2>
+
+<div class="cards">
+  <article>
+    <header><strong>My leave {% now "Y" %}</strong></header>
+    {% for b in balances %}
+      <p>{{ b.leave_type.name }}: <strong>{{ b.available_hours|floatformat:"-2" }}</strong> hours available</p>
+    {% empty %}
+      <p class="muted">No leave balance for this year yet.</p>
+    {% endfor %}
+    {% if my_open_requests %}<p class="muted">{{ my_open_requests|length }} request(s) waiting for approval.</p>{% endif %}
+    <footer><a href="{% url 'leave:request' %}" role="button">Request leave</a></footer>
+  </article>
+
+  <article>
+    <header><strong>Sickness</strong></header>
+    {% if my_open_absence %}
+      <p>You are reported sick since {{ my_open_absence.start_date|date:"j M Y" }}.</p>
+      <footer><a href="{% url 'sickness:mine' %}" role="button">Report recovery</a></footer>
+    {% else %}
+      <p class="muted">You are not reported sick.</p>
+      <footer><a href="{% url 'sickness:mine' %}" role="button" class="secondary">Report sick</a></footer>
+    {% endif %}
+  </article>
+
+  <article>
+    <header><strong>Policies to read</strong></header>
+    {% for policy, version in outstanding_policies %}
+      <p><a href="{% url 'policies:read' policy.pk %}">{{ policy.title }}</a> <span class="muted">v{{ version.version }}</span></p>
+    {% empty %}
+      <p class="muted">You are up to date.</p>
+    {% endfor %}
+  </article>
+</div>
+
+{% if user_is_manager %}
+<h3>My team</h3>
+<div class="cards">
+  <article>
+    <header><strong>Leave to approve</strong></header>
+    {% for r in team_requests %}
+      <p>{{ r.employee }}: {{ r.leave_type.name }}, {{ r.start_date|date:"j M" }}–{{ r.end_date|date:"j M" }}</p>
+    {% empty %}<p class="muted">Nothing to approve.</p>{% endfor %}
+    <footer><a href="{% url 'leave:approvals' %}">All approvals</a></footer>
+  </article>
+  <article>
+    <header><strong>Absent today (sick)</strong></header>
+    {% for a in team_absent %}<p>{{ a.employee }} since {{ a.start_date|date:"j M" }}</p>{% empty %}<p class="muted">Nobody.</p>{% endfor %}
+    <footer><a href="{% url 'leave:calendar' %}">Team calendar</a></footer>
+  </article>
+</div>
+{% endif %}
+
+{% if user_is_hr %}
+<h3>HR</h3>
+<div class="cards">
+  <article><header><strong>Change requests</strong></header><p>{{ hr_pending_changes }} waiting</p><footer><a href="{% url 'people:change_requests' %}">Review</a></footer></article>
+  <article><header><strong>Open sickness reports</strong></header><p>{{ hr_open_absences }} open</p><footer><a href="{% url 'sickness:overview' %}">Absence overview</a></footer></article>
+  <article><header><strong>Employees</strong></header><p class="muted">Personnel files, documents and leave balances.</p><footer><a href="{% url 'people:list' %}">Open</a></footer></article>
+</div>
+{% endif %}
+{% endblock %}
